@@ -51,6 +51,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_enrichments : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_enrichments : (
+        can(regex("^[0-9a-zA-Z-]{1,}$", v.iothub_name))
+      )
+    ])
+    error_message = "[from validate.IoTHubName: must match ^[0-9a-zA-Z-]{1,}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_enrichments : (
         length(v.value) > 0
       )
     ])
@@ -64,6 +80,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
